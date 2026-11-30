@@ -102,7 +102,7 @@ tfoot td{background:#f7f5ea;font-size:.78rem;color:var(--sub);font-weight:500}
       <button class="tab" role="tab" id="tab-edit" aria-selected="true">작성</button>
       <button class="tab" role="tab" id="tab-view" aria-selected="false">결과</button>
       <button class="tab" role="tab" id="tab-cmp" aria-selected="false">비교</button>
-      <span class="badge">2026년 12월 기준</span>
+      <span class="badge">2027년 1월 기준</span>
     </nav>
 <main>
   <section id="p-edit">
@@ -213,7 +213,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const key = (t,c) => t + '|' + c;
 const cls = v => v === '교육지원청' ? 'v-jw' : 'v-sc';
 
-const year = 2026; // 조사 기준: 2026년 12월
+const year = 2026; // DB 저장 키(귀속연도). 화면 표기는 2027년 1월 기준
 let rows = [];
 let cells = {};
 let loadedOffice = '';
@@ -433,10 +433,10 @@ $('xlsxR').onclick = async () => {
   ws.getRow(2).height = 32; ws.getRow(3).height = 32;
   for(let n = 4; n <= 8; n++) ws.getRow(n).height = 30;
   ws.mergeCells('A10:G10');
-  ws.getCell('A10').value = '2026년 12월 기준 · 최종 수정 ' + fmtTime(r.updated_at);
+  ws.getCell('A10').value = '2027년 1월 기준 · 최종 수정 ' + fmtTime(r.updated_at);
   xlStyle(ws.getCell('A10'), {size:9, italic:true, color:XL.gray, h:'left', border:false});
   ws.pageSetup.printArea = 'A1:G10';
-  await xlSave(wb, `연말정산처리방법_${o}_2026년12월.xlsx`);
+  await xlSave(wb, `연말정산처리방법_${o}_2027년1월.xlsx`);
   toast('엑셀 파일을 내려받았습니다.');
 };
 
@@ -482,7 +482,7 @@ $('xlsxC').onclick = async () => {
   ws.views = [{state:'frozen', ySplit:4, showGridLines:false}];
   ws.pageSetup.printTitlesRow = '4:4';
   ws.pageSetup.printArea = `A1:G${fr}`;
-  await xlSave(wb, `연말정산처리방법_비교_${t}_2026년12월.xlsx`);
+  await xlSave(wb, `연말정산처리방법_비교_${t}_2027년1월.xlsx`);
   toast('엑셀 파일을 내려받았습니다.');
 };
 </script>
