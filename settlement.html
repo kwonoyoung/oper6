@@ -213,7 +213,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const key = (t,c) => t + '|' + c;
 const cls = v => v === '교육지원청' ? 'v-jw' : 'v-sc';
 
-const year = 2026; // DB 저장 키(귀속연도). 화면 표기는 2027년 1월 기준
+const year = 2027; // 조사 기준: 2027년 1월
 let rows = [];
 let cells = {};
 let loadedOffice = '';
