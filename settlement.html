@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연말정산 처리 방법 조사 | SETTLEMENT</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<style>
+@font-face{font-family:"Gmarket Sans";font-weight:300;font-style:normal;font-display:swap;src:url("fonts/GmarketSansTTFLight.ttf") format("truetype")}
+@font-face{font-family:"Gmarket Sans";font-weight:500;font-style:normal;font-display:swap;src:url("fonts/GmarketSansTTFMedium.ttf") format("truetype")}
+@font-face{font-family:"Gmarket Sans";font-weight:700;font-style:normal;font-display:swap;src:url("fonts/GmarketSansTTFBold.ttf") format("truetype")}
+:root{
+  --teal:#239B82; --teal-d:#145849; --teal-m:#1D816C; --mint:#46B88F;
+  --yellow:#FFD064; --cream:#F6EBBE; --red:#F1543F; --grey:#E7E6E6;
+  --ink:#2b2f2e; --sub:#6a7270; --input:#FFF4CC;
+}
+*{box-sizing:border-box}
+html{font-size:14.5px}
+body{margin:0;min-height:100vh;padding:22px 16px 40px;color:var(--ink);
+  font-family:"Gmarket Sans","Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-weight:500;line-height:1.55;
+  background-color:var(--cream);
+  background-image:linear-gradient(rgba(255,208,100,.7) 1px,transparent 1px),linear-gradient(90deg,rgba(255,208,100,.7) 1px,transparent 1px);
+  background-size:16px 16px}
+.win{max-width:1120px;margin:0 auto;background:#fff;border:3px solid var(--teal-d);border-radius:20px;overflow:hidden;
+  box-shadow:0 8px 0 rgba(20,88,73,.22),0 18px 30px rgba(20,88,73,.15)}
+.titlebar{display:flex;align-items:center;gap:12px;background:var(--teal);color:#fff;padding:12px 16px;border-bottom:3px solid var(--teal-d)}
+.menu-ico{flex:none;width:30px;height:30px;border-radius:8px;background:#eaf6f2;border:2px solid var(--teal-d);display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 6px}
+.menu-ico i{display:block;height:3px;border-radius:2px;background:var(--teal)}
+.ttl{font-weight:700;font-style:italic;font-size:1.55rem;letter-spacing:.01em}
+.sub{font-weight:300;font-size:.8rem;opacity:.95;align-self:flex-end;padding-bottom:3px}
+.live{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:.78rem;font-weight:300;white-space:nowrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#b9d9d0}
+.dot.on{background:var(--yellow);box-shadow:0 0 0 3px rgba(255,208,100,.35)}
+.x{flex:none;width:26px;height:26px;border-radius:6px;background:var(--red);border:2px solid var(--teal-d);display:grid;place-items:center;font-size:.8rem;font-weight:700;color:#fff;line-height:1}
+.body{background-color:#fff;
+  background-image:linear-gradient(var(--cream) 1px,transparent 1px),linear-gradient(90deg,var(--cream) 1px,transparent 1px);
+  background-size:14px 14px}
+.tabbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:20px 24px 0}
+.tab{font:inherit;font-weight:700;cursor:pointer;padding:8px 22px;border-radius:999px;background:#fff;color:var(--teal-d);
+  border:2px solid var(--teal-d);box-shadow:0 3px 0 rgba(20,88,73,.35)}
+.tab:hover{background:var(--yellow)}
+.tab[aria-selected=true]{background:var(--teal);color:#fff}
+.tab:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(20,88,73,.35)}
+.badge{margin-left:auto;background:var(--yellow);color:var(--teal-d);font-weight:700;padding:6px 16px;border-radius:999px;border:2px solid var(--teal-d);font-size:.86rem}
+main{padding:18px 24px 34px}
+.card{background:#fff;border:2px solid var(--teal-d);border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:0 4px 0 rgba(20,88,73,.14)}
+.card h2{margin:0 0 10px;font-size:1.1rem;color:var(--teal-d)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+label{display:flex;flex-direction:column;gap:5px;font-size:.8rem;color:var(--teal-d);font-weight:700}
+input,select{font:inherit;font-weight:500;color:var(--ink);padding:8px 11px;border:2px solid var(--teal-d);border-radius:10px;background:#fff}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--yellow);outline-offset:1px}
+.in{background:var(--input)}
+button{font:inherit;font-weight:700;cursor:pointer;border-radius:999px;padding:8px 20px;border:2px solid var(--teal-d);background:#fff;color:var(--teal-d);box-shadow:0 3px 0 rgba(20,88,73,.35)}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(20,88,73,.35)}
+button.primary{background:var(--teal);color:#fff}
+button.primary:hover{background:var(--teal-m)}
+button.ghost:hover{background:var(--yellow)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hint{font-size:.8rem;color:var(--sub);margin:8px 0 0;font-weight:300}
+.hint b{font-weight:700;color:var(--teal-d)}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:.88rem;border:2px solid var(--teal-d);border-radius:12px;overflow:hidden}
+th,td{border-right:1px solid #cfe5de;border-bottom:1px solid #e7e2cb;padding:8px 10px;text-align:center;vertical-align:middle}
+tr>*:last-child{border-right:0}
+tbody tr:last-child>*,tfoot tr:last-child>*{border-bottom:0}
+th{background:var(--teal);color:#fff;font-weight:700;line-height:1.35;border-right-color:rgba(255,255,255,.35);border-bottom-color:rgba(255,255,255,.35)}
+td.tg{background:#FFF8DC;font-weight:700;text-align:left;white-space:nowrap;color:var(--teal-d)}
+#form td select{width:100%;min-width:118px;padding:6px 8px;font-size:.84rem;background:var(--input)}
+td.empty{color:#a9b0ae}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.stat{background:#FFF3C4;border:2px solid var(--teal-d);border-radius:14px;padding:6px 16px;font-size:.8rem;color:var(--teal-d);font-weight:700}
+.stat b{display:block;font-size:1.3rem;color:var(--teal-d)}
+tr.none td{color:#a9b0ae}
+td.v-jw{background:#E2F4EE;color:var(--teal-d);font-weight:700}
+td.v-sc{background:#FFF0BD;color:#6b4a00;font-weight:700}
+tfoot td{background:#f7f5ea;font-size:.78rem;color:var(--sub);font-weight:500}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--teal-d);color:#fff;padding:11px 20px;border-radius:999px;border:2px solid var(--yellow);font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:20}
+.toast.show{opacity:1}
+.toast.err{background:var(--red);border-color:#fff}
+.small{font-size:.8rem;color:var(--sub);font-weight:300}
+.hide{display:none}
+@media (max-width:680px){
+  body{padding:10px 8px 30px}
+  .titlebar{flex-wrap:wrap}.sub{display:none}
+  .tabbar,main{padding-left:14px;padding-right:14px}
+  .badge{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="titlebar">
+    <span class="menu-ico" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="ttl">SETTLEMENT</span>
+    <span class="sub">교육지원청별 연말정산 처리 방법 조사</span>
+    <span class="live"><span class="dot" id="dot"></span><span id="live">연결 중</span></span>
+    <span class="x" aria-hidden="true">✕</span>
+  </div>
+  <div class="body">
+    <nav class="tabbar" role="tablist">
+      <button class="tab" role="tab" id="tab-edit" aria-selected="true">작성</button>
+      <button class="tab" role="tab" id="tab-view" aria-selected="false">결과</button>
+      <button class="tab" role="tab" id="tab-cmp" aria-selected="false">비교</button>
+      <span class="badge">2026년 12월 기준</span>
+    </nav>
+<main>
+  <section id="p-edit">
+    <div class="card">
+      <div class="row">
+        <label>교육지원청명
+          <select id="office" class="in" style="min-width:200px"><option value="">선택하세요</option></select>
+        </label>
+        <label>PIN (4자 이상)
+          <input id="pin" class="in" type="password" autocomplete="new-password" placeholder="저장·수정용 비밀번호" style="width:210px">
+        </label>
+        <span class="small" id="loadinfo"></span>
+      </div>
+      <p class="hint">처음 저장할 때 입력한 PIN이 그 교육지원청의 수정 비밀번호가 됩니다. 이후 수정할 때 같은 PIN이 필요하고, 다른 교육지원청은 내용을 바꿀 수 없습니다.</p>
+    </div>
+
+    <div class="card">
+      <p class="hint" style="margin:0 0 12px">대상별로 각 단계를 누가 처리하는지 <b>교육지원청</b> 또는 <b>학교</b> 중에서 고릅니다. 해당하지 않는 칸은 비워 둡니다.</p>
+      <div class="scroll">
+        <table id="form">
+          <thead>
+            <tr><th rowspan="2" style="min-width:170px">대상</th><th colspan="2">연말정산입력처리</th>
+              <th rowspan="2">홈택스<br>자료검증</th><th rowspan="2">홈택스<br>제출</th><th rowspan="2">홈택스<br>신고</th><th rowspan="2">결정세액<br>납부</th></tr>
+            <tr><th>나이스</th><th>홈택스</th></tr>
+          </thead>
+          <tbody id="formBody"></tbody>
+        </table>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button id="save" class="primary">저장</button>
+        <span class="small" id="saveinfo"></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="p-cmp" class="hide">
+    <div class="card">
+      <h2 style="font-size:1.15rem">교육지원청별 처리 주체 비교</h2>
+      <div class="row" style="margin-bottom:14px">
+        <label>대상 선택
+          <select id="cTarget" class="in" style="min-width:220px"></select>
+        </label>
+        <div class="stat" id="cStat" style="margin-left:6px"></div>
+        <button id="xlsxC" class="primary" style="margin-left:auto">엑셀로 내려받기</button>
+      </div>
+      <div class="scroll">
+        <table id="ctable">
+          <thead><tr><th style="min-width:150px">교육지원청</th>
+            <th>입력처리(나이스)</th><th>입력처리(홈택스)</th><th>검증</th><th>제출</th><th>신고</th><th>납부</th></tr></thead>
+          <tbody id="cBody"></tbody>
+          <tfoot id="cFoot"></tfoot>
+        </table>
+      </div>
+      <p class="hint">응답하지 않은 교육지원청은 "미응답", 응답했지만 비워 둔 칸은 "-"로 표시됩니다.</p>
+    </div>
+  </section>
+
+  <section id="p-view" class="hide">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <label>교육지원청 선택
+          <select id="rOffice" class="in" style="min-width:220px"></select>
+        </label>
+        <div class="row">
+          <button id="xlsxR" class="primary">엑셀로 내려받기</button>
+          <button id="refresh" class="ghost">새로고침</button>
+        </div>
+      </div>
+      <div class="stats" id="stats" style="margin-top:14px"></div>
+      <p class="hint" id="rinfo" style="margin:0 0 10px"></p>
+      <div class="scroll">
+        <table id="rtable">
+          <thead>
+            <tr><th rowspan="2" style="min-width:170px">대상</th><th colspan="2">연말정산입력처리</th>
+              <th rowspan="2">홈택스<br>자료검증</th><th rowspan="2">홈택스<br>제출</th><th rowspan="2">홈택스<br>신고</th><th rowspan="2">결정세액<br>납부</th></tr>
+            <tr><th>나이스</th><th>홈택스</th></tr>
+          </thead>
+          <tbody id="rBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SB_URL = "https://eqpiuszmgrwituwprgdc.supabase.co";
+const SB_KEY = "sb_publishable_SN2iYw3cBqstKGIS3NdoTw_5ghetwqQ";
+const sb = supabase.createClient(SB_URL, SB_KEY);
+
+const OFFICES = ['전주교육지원청','익산교육지원청','군산교육지원청','정읍교육지원청','남원교육지원청','김제교육지원청','완주교육지원청','진안교육지원청','무주교육지원청','장수교육지원청','임실교육지원청','순창교육지원청','고창교육지원청','부안교육지원청'];
+const TARGETS = ['공무원','계약제교원(정원내)','계약제교원(정원외)','비공무원(학교)','비공무원(교육지원청)'];
+const COLS = [
+  {k:'입력처리(나이스)', h:'입력처리(나이스)'},
+  {k:'입력처리(홈택스)', h:'입력처리(홈택스)'},
+  {k:'검증', h:'홈택스 자료검증'},
+  {k:'제출', h:'홈택스 제출'},
+  {k:'신고', h:'홈택스 신고'},
+  {k:'납부', h:'결정세액 납부'}
+];
+const VALS = ['교육지원청','학교'];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key = (t,c) => t + '|' + c;
+const cls = v => v === '교육지원청' ? 'v-jw' : 'v-sc';
+
+const year = 2026; // 조사 기준: 2026년 12월
+let rows = [];
+let cells = {};
+let loadedOffice = '';
+
+function toast(msg, err){
+  const t = $('toast'); t.textContent = msg; t.className = 'toast show' + (err ? ' err' : '');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'toast', 3200);
+}
+function setLive(on, text){ $('dot').className = 'dot' + (on ? ' on' : ''); $('live').textContent = text; }
+function fmtTime(s){ return new Date(s).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
+
+(function init(){
+  $('office').innerHTML += OFFICES.map(o => `<option>${esc(o)}</option>`).join('');
+  $('cTarget').innerHTML = TARGETS.map(t => `<option>${esc(t)}</option>`).join('');
+  $('rOffice').innerHTML = '<option value="">선택하세요</option>' + OFFICES.map(o => `<option>${esc(o)}</option>`).join('');
+  renderForm();
+  fetchRows().then(renderView);
+  subscribe();
+  setInterval(fetchRows, 60000);
+})();
+
+function showTab(name){
+  ['edit','view','cmp'].forEach(n => {
+    $('p-' + n).classList.toggle('hide', n !== name);
+    $('tab-' + n).setAttribute('aria-selected', n === name);
+  });
+  if(name === 'view') renderView();
+  if(name === 'cmp') renderCmp();
+}
+$('tab-edit').onclick = () => showTab('edit');
+$('tab-view').onclick = () => showTab('view');
+$('tab-cmp').onclick = () => showTab('cmp');
+
+async function fetchRows(){
+  const { data, error } = await sb.from('yeonmal_survey').select('*').eq('survey_year', year);
+  if(error){ setLive(false, '불러오기 실패'); return; }
+  rows = (data || []).filter(r => r.answers && r.answers.cells);
+  if(!$('p-view').classList.contains('hide')) renderView();
+  if(!$('p-cmp').classList.contains('hide')) renderCmp();
+  syncOffice(false);
+}
+let debounce;
+function subscribe(){
+  sb.channel('yeonmal-live')
+    .on('postgres_changes', {event:'*', schema:'public', table:'yeonmal_survey'}, () => {
+      clearTimeout(debounce); debounce = setTimeout(fetchRows, 300);
+    })
+    .subscribe(status => {
+      if(status === 'SUBSCRIBED') setLive(true, '실시간 연결됨');
+      else if(status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setLive(false, '1분마다 자동 갱신');
+    });
+}
+
+/* ---------- 작성 ---------- */
+function renderForm(){
+  $('formBody').innerHTML = TARGETS.map(t => '<tr><td class="tg">' + esc(t) + '</td>' +
+    COLS.map(c => {
+      const v = cells[key(t,c.k)] || '';
+      return `<td><select data-k="${esc(key(t,c.k))}" aria-label="${esc(t+' '+c.h)}"><option value=""></option>` +
+        VALS.map(x => `<option ${x===v?'selected':''}>${x}</option>`).join('') + '</select></td>';
+    }).join('') + '</tr>').join('');
+}
+$('formBody').addEventListener('change', e => {
+  const el = e.target; if(!el.dataset.k) return;
+  if(el.value) cells[el.dataset.k] = el.value; else delete cells[el.dataset.k];
+});
+function syncOffice(force){
+  const o = $('office').value;
+  if(!o){ $('loadinfo').textContent = ''; return; }
+  if(o === loadedOffice && !force) return;
+  loadedOffice = o;
+  const r = rows.find(x => x.edu_office === o);
+  if(r){ cells = {...r.answers.cells}; $('loadinfo').textContent = '저장된 응답을 불러왔습니다 (' + fmtTime(r.updated_at) + ')'; }
+  else { cells = {}; $('loadinfo').textContent = '아직 저장된 응답이 없습니다.'; }
+  renderForm();
+}
+$('office').onchange = () => syncOffice(true);
+
+$('save').onclick = async () => {
+  const office = $('office').value, pin = $('pin').value;
+  if(!office) return toast('교육지원청을 선택해 주세요.', true);
+  if(pin.length < 4) return toast('PIN을 4자 이상 입력해 주세요.', true);
+  if(!Object.keys(cells).length) return toast('한 칸 이상 선택해 주세요.', true);
+  const btn = $('save'); btn.disabled = true; $('saveinfo').textContent = '저장 중...';
+  const { data, error } = await sb.rpc('yeonmal_save', {p_year: year, p_office: office, p_pin: pin, p_answers: {cells}});
+  btn.disabled = false;
+  if(error || !data || !data.ok){
+    $('saveinfo').textContent = '';
+    return toast((data && data.error) || '저장하지 못했습니다. 잠시 후 다시 시도해 주세요.', true);
+  }
+  $('saveinfo').textContent = '저장되었습니다. ' + new Date().toLocaleTimeString('ko-KR');
+  toast(data.first ? '저장했습니다. 이 PIN으로 이후 수정할 수 있습니다.' : '수정 내용을 저장했습니다.');
+  loadedOffice = office; fetchRows();
+};
+
+/* ---------- 결과 (작성 서식과 같은 형태) ---------- */
+function renderView(){
+  const o = $('rOffice').value;
+  const last = rows.length ? rows.reduce((x,y) => x.updated_at > y.updated_at ? x : y).updated_at : null;
+  $('stats').innerHTML = `<div class="stat"><b>${rows.length} / ${OFFICES.length}</b>응답 교육지원청</div>` +
+    `<div class="stat"><b>${last ? fmtTime(last) : '-'}</b>최근 갱신</div>`;
+  const r = rows.find(x => x.edu_office === o);
+  if(!o) $('rinfo').textContent = '교육지원청을 선택하면 작성 서식과 같은 형태로 응답 결과가 보입니다.';
+  else if(!r) $('rinfo').textContent = o + '은(는) 아직 응답하지 않았습니다.';
+  else $('rinfo').textContent = o + ' · 최종 수정 ' + fmtTime(r.updated_at);
+  $('rBody').innerHTML = TARGETS.map(t => '<tr><td class="tg">' + esc(t) + '</td>' + COLS.map(c => {
+    const v = r && r.answers.cells[key(t,c.k)];
+    return v ? `<td class="${cls(v)}">${esc(v)}</td>` : '<td class="empty">' + (r ? '-' : '') + '</td>';
+  }).join('') + '</tr>').join('');
+}
+$('rOffice').onchange = renderView;
+$('refresh').onclick = () => fetchRows().then(() => toast('새로 불러왔습니다.'));
+
+/* ---------- 비교 (대상별로 14개 교육지원청 한눈에) ---------- */
+function renderCmp(){
+  const t = $('cTarget').value || TARGETS[0];
+  const by = Object.fromEntries(rows.map(r => [r.edu_office, r]));
+  $('cStat').innerHTML = '응답 <b style="display:inline;font-size:1rem">' + rows.length + ' / ' + OFFICES.length + '</b>';
+  const dist = COLS.map(() => ({'교육지원청':0,'학교':0}));
+  $('cBody').innerHTML = OFFICES.map(o => {
+    const r = by[o];
+    if(!r) return `<tr class="none"><td class="tg">${esc(o)}</td>${COLS.map(() => '<td>미응답</td>').join('')}</tr>`;
+    return `<tr><td class="tg">${esc(o)}</td>` + COLS.map((c,i) => {
+      const v = r.answers.cells[key(t,c.k)];
+      if(!v) return '<td class="empty">-</td>';
+      if(dist[i][v] !== undefined) dist[i][v]++;
+      return `<td class="${cls(v)}">${esc(v)}</td>`;
+    }).join('') + '</tr>';
+  }).join('');
+  $('cFoot').innerHTML = '<tr><td class="tg">분포</td>' +
+    dist.map(d => `<td>교육지원청 ${d['교육지원청']} · 학교 ${d['학교']}</td>`).join('') + '</tr>';
+}
+$('cTarget').onchange = renderCmp;
+
+/* ---------- 엑셀 내려받기 (열 너비·행 높이·서식을 미리 맞춰 바로 인쇄·제출 가능) ---------- */
+const XL = {
+  font: '맑은 고딕',
+  thin: {style:'thin', color:{argb:'FF9AA3B5'}},
+  navy: 'FF1F3864', soft: 'FFE8EEF8', pale: 'FFFAFBFC', yellow: 'FFFFF2CC', warn: 'FFB4540A', gray: 'FF8A93A3'
+};
+// 한글은 2칸, 그 밖의 글자는 1.1칸으로 계산해 열 너비를 정한다.
+function cw(s){
+  return Math.max(...String(s).split('\n').map(l => [...l].reduce((n,c) => n + (c.charCodeAt(0) > 255 ? 2 : 1.1), 0))) + 4;
+}
+function xlBorder(){ const t = XL.thin; return {top:t, left:t, bottom:t, right:t}; }
+function xlStyle(cell, o){
+  cell.font = {name: XL.font, size: o.size || 11, bold: !!o.bold, italic: !!o.italic, color: {argb: o.color || 'FF1B1F2A'}};
+  cell.alignment = {horizontal: o.h || 'center', vertical: 'middle', wrapText: true};
+  if(o.fill) cell.fill = {type:'pattern', pattern:'solid', fgColor:{argb:o.fill}};
+  if(o.border !== false) cell.border = xlBorder();
+}
+function xlRange(ws, from, to, o){ // 병합 셀의 모든 칸에 같은 서식을 적용
+  const [r1,c1] = from, [r2,c2] = to;
+  for(let r=r1; r<=r2; r++) for(let c=c1; c<=c2; c++) xlStyle(ws.getCell(r,c), o);
+}
+function xlValueStyle(cell, v){
+  if(v === '교육지원청') xlStyle(cell, {bold:true, color:XL.navy});
+  else if(v === '학교') xlStyle(cell, {bold:true, color:XL.warn});
+  else xlStyle(cell, {color:XL.gray});
+}
+function xlNew(sheetName){
+  const wb = new ExcelJS.Workbook();
+  wb.created = new Date();
+  const ws = wb.addWorksheet(sheetName, {
+    pageSetup: {paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true,
+      margins: {left:0.5, right:0.5, top:0.6, bottom:0.6, header:0.3, footer:0.3}},
+    views: [{showGridLines: false}]
+  });
+  return {wb, ws};
+}
+async function xlSave(wb, name){
+  const buf = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function xlReady(){
+  if(typeof ExcelJS === 'undefined'){ toast('엑셀 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.', true); return false; }
+  return true;
+}
+
+// 결과 탭: 작성 서식과 같은 모양으로 내려받기
+$('xlsxR').onclick = async () => {
+  const o = $('rOffice').value;
+  if(!o) return toast('교육지원청을 먼저 선택해 주세요.', true);
+  const r = rows.find(x => x.edu_office === o);
+  if(!r) return toast(o + '은(는) 아직 응답이 없습니다.', true);
+  if(!xlReady()) return;
+  const {wb, ws} = xlNew('결과');
+  const widths = [Math.max(cw('교육지원청명▶'), ...TARGETS.map(cw)), 17, 17, cw('홈택스 \n자료검증') + 6, 17, 17, 17];
+  ws.columns = widths.map(w => ({width: Math.round(w * 10) / 10}));
+
+  ws.getCell('A1').value = '교육지원청명▶'; ws.mergeCells('B1:G1'); ws.getCell('B1').value = o;
+  xlStyle(ws.getCell('A1'), {bold:true, fill:XL.soft, color:XL.navy});
+  xlRange(ws, [1,2], [1,7], {bold:true, size:12});
+
+  const head = (rng, text, from, to) => { ws.mergeCells(rng); ws.getCell(from[0], from[1]).value = text; xlRange(ws, from, to, {bold:true, fill:XL.soft, color:XL.navy}); };
+  head('A2:A3', '대상', [2,1], [3,1]);
+  head('B2:C2', '연말정산입력처리', [2,2], [2,3]);
+  ws.getCell('B3').value = '나이스'; ws.getCell('C3').value = '홈택스';
+  xlRange(ws, [3,2], [3,3], {bold:true, fill:XL.soft, color:XL.navy});
+  head('D2:D3', '홈택스\n자료검증', [2,4], [3,4]);
+  head('E2:E3', '홈택스\n제출', [2,5], [3,5]);
+  head('F2:F3', '홈택스\n신고', [2,6], [3,6]);
+  head('G2:G3', '결정세액\n납부', [2,7], [3,7]);
+
+  TARGETS.forEach((t, i) => {
+    const row = 4 + i;
+    const c = ws.getCell(row, 1); c.value = t; xlStyle(c, {bold:true, h:'left', fill:XL.pale});
+    COLS.forEach((col, j) => {
+      const v = r.answers.cells[key(t, col.k)] || '';
+      const cell = ws.getCell(row, 2 + j); cell.value = v; xlValueStyle(cell, v);
+    });
+  });
+  [1].forEach(n => ws.getRow(n).height = 30);
+  ws.getRow(2).height = 32; ws.getRow(3).height = 32;
+  for(let n = 4; n <= 8; n++) ws.getRow(n).height = 30;
+  ws.mergeCells('A10:G10');
+  ws.getCell('A10').value = '2026년 12월 기준 · 최종 수정 ' + fmtTime(r.updated_at);
+  xlStyle(ws.getCell('A10'), {size:9, italic:true, color:XL.gray, h:'left', border:false});
+  ws.pageSetup.printArea = 'A1:G10';
+  await xlSave(wb, `연말정산처리방법_${o}_2026년12월.xlsx`);
+  toast('엑셀 파일을 내려받았습니다.');
+};
+
+// 비교 탭: 선택한 대상 기준 14개 교육지원청 비교표
+$('xlsxC').onclick = async () => {
+  if(!xlReady()) return;
+  const t = $('cTarget').value || TARGETS[0];
+  const by = Object.fromEntries(rows.map(r => [r.edu_office, r]));
+  const {wb, ws} = xlNew('비교');
+  const headers = ['교육지원청', '입력처리(나이스)', '입력처리(홈택스)', '검증', '제출', '신고', '납부'];
+  const w0 = Math.max(...OFFICES.map(cw), cw('교육지원청'), 14);
+  const wv = Math.max(...headers.slice(1).map(cw), cw('교육지원청 00 · 학교 00'), 16);
+  ws.columns = headers.map((_, i) => ({width: Math.round((i === 0 ? w0 : wv) * 10) / 10}));
+
+  ws.mergeCells('A1:G1'); ws.getCell('A1').value = '교육지원청별 처리 주체 비교';
+  xlStyle(ws.getCell('A1'), {bold:true, size:14, h:'left', border:false});
+  ws.getCell('A2').value = '대상 선택'; xlStyle(ws.getCell('A2'), {bold:true, h:'left', border:false});
+  ws.mergeCells('B2:C2'); ws.getCell('B2').value = t; xlRange(ws, [2,2], [2,3], {bold:true, fill:XL.yellow});
+  ws.mergeCells('D2:E2'); ws.getCell('D2').value = `응답 ${rows.length} / ${OFFICES.length}`; xlRange(ws, [2,4], [2,5], {bold:true, border:false});
+  ws.getRow(1).height = 30; ws.getRow(2).height = 26; ws.getRow(3).height = 10;
+
+  headers.forEach((hd, i) => { const c = ws.getCell(4, 1 + i); c.value = hd; xlStyle(c, {bold:true, color:'FFFFFFFF', fill:XL.navy}); });
+  ws.getRow(4).height = 30;
+
+  const dist = COLS.map(() => ({'교육지원청':0, '학교':0}));
+  OFFICES.forEach((o, i) => {
+    const row = 5 + i, r = by[o];
+    const a = ws.getCell(row, 1); a.value = o; xlStyle(a, {bold:true, h:'left', fill:XL.pale});
+    COLS.forEach((col, j) => {
+      const cell = ws.getCell(row, 2 + j);
+      if(!r){ cell.value = '미응답'; xlStyle(cell, {color:XL.gray}); return; }
+      const v = r.answers.cells[key(t, col.k)] || '';
+      if(dist[j][v] !== undefined) dist[j][v]++;
+      cell.value = v || '-'; xlValueStyle(cell, v);
+    });
+    ws.getRow(row).height = 26;
+  });
+  const fr = 5 + OFFICES.length;
+  const fl = ws.getCell(fr, 1); fl.value = '분포'; xlStyle(fl, {bold:true, h:'left', fill:XL.soft, color:XL.navy});
+  dist.forEach((d, j) => { const c = ws.getCell(fr, 2 + j); c.value = `교육지원청 ${d['교육지원청']} · 학교 ${d['학교']}`; xlStyle(c, {size:10, fill:XL.soft, color:XL.navy}); });
+  ws.getRow(fr).height = 30;
+
+  ws.views = [{state:'frozen', ySplit:4, showGridLines:false}];
+  ws.pageSetup.printTitlesRow = '4:4';
+  ws.pageSetup.printArea = `A1:G${fr}`;
+  await xlSave(wb, `연말정산처리방법_비교_${t}_2026년12월.xlsx`);
+  toast('엑셀 파일을 내려받았습니다.');
+};
+</script>
+</body>
+</html>
