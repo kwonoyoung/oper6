@@ -341,6 +341,27 @@ dl.info>div{display:grid;grid-template-columns:5.5em 1fr;gap:10px}
 dl.info dt{font-weight:700;color:var(--muted)}
 dl.info dd{margin:0;white-space:pre-wrap;word-break:break-word}
 @media (prefers-color-scheme:dark){:root:not([data-theme]) .pill.sync.ok{background:#12372b;color:#8fe3bf}:root:not([data-theme]) .pill.sync.busy,:root:not([data-theme]) .pill.sync.off{background:#3b3210;color:#ffd96a}:root:not([data-theme]) .pill.sync.err{background:#4a1a20;color:#ffb3ba}}
+.pill .short{display:none}
+summary{min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;cursor:pointer}
+.info-card>summary{padding:2px 0}
+@media (max-width:640px){
+  input,select,textarea{font-size:16px}
+  .top-in{padding:10px 12px calc(10px) 12px;gap:8px}
+  .top-r{gap:6px;flex-wrap:nowrap;width:100%;justify-content:flex-start}
+  .top-r .pill{padding:0 10px;font-size:13px;white-space:nowrap}
+  .pill .long{display:none}.pill .short{display:inline}
+  .top-r .icon-btn{margin-left:auto;flex:none}
+  .btn{min-height:44px}.btn.sm{min-height:40px}
+  .row>.btn{flex:1 1 auto}
+  main{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+  .tab{min-height:48px}
+  dl.info>div{grid-template-columns:4.5em 1fr}
+}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button,.day,.chip{touch-action:manipulation}
+.g-main.flat{align-items:stretch}
+.g-main.flat>.col>.card,.g-main.flat>.col>.cal,.g-main.flat>.col>section,.g-main.flat>.col>div{width:100%;box-sizing:border-box}
+@media (max-width:640px){.top-r .pill{padding:0 9px}.top-r{padding-right:0}}
 
 </style>
 </head>
@@ -911,7 +932,7 @@ const metaData=()=>({meeting:state.meeting,dayNotes:rkeys(state.dayNotes),confir
 function setSync(st,msg){sync.st=st;sync.msg=msg||'';renderSync()}
 function renderSync(){
   const el=document.getElementById('syncpill');if(!el)return;
-  const t={ok:'온라인 · 동기화됨',busy:'동기화 중…',off:'연결 대기 중 · 자동 재시도',err:sync.msg||'동기화 오류'}[sync.st]||'';
+  const t={ok:'동기화됨',busy:'동기화 중',off:'연결 대기 중',err:sync.msg||'동기화 오류'}[sync.st]||'';
   el.textContent=t;el.className='pill sync '+sync.st;el.title=sync.msg||'';
 }
 async function flush(){
@@ -1314,10 +1335,11 @@ function panelSetup(){
 }
 
 /* ---- 탭: 희망일 선택 ---- */
-function infoCard(){
+function infoCard(open){
   const m=state.meeting,rows=[['주최',m.host],['목적',m.purpose],['장소',m.place],['조사 기간',periodText(m)],['응답 마감',m.deadline?fmtKo(m.deadline):''],['전달사항',m.notes]].filter(r=>r[1]);
-  return h('section',{class:'card','aria-labelledby':'h-inf'},h('h2',{id:'h-inf'},m.name||'모임 일정 조사'),h('p',{class:'sub'},'참석할 수 있는 날짜를 골라 주세요. 선택한 내용은 바로 저장돼요.'),
-    rows.length?h('dl',{class:'info'},rows.map(([k,v])=>h('div',null,h('dt',null,k),h('dd',null,v)))):null);
+  const body=rows.length?h('dl',{class:'info'},rows.map(([k,v])=>h('div',null,h('dt',null,k),h('dd',null,v)))):null;
+  return h('details',{class:'card info-card',open:open?'':null},h('summary',null,h('b',null,'모임 정보'),h('span',{class:'muted small'},' · '+(m.name||'일정 조사')+(m.deadline?' · 마감 '+fmtMD(m.deadline):''))),
+    h('p',{class:'sub',style:'margin-top:10px'},'참석할 수 있는 날짜를 골라 주세요. 선택한 내용은 바로 저장돼요.'),body);
 }
 async function guestJoin(raw){
   const name=clip1(raw,20);
@@ -1356,7 +1378,7 @@ function panelSelect(A){
   const cal=calendar('select',A),det=dayDetail(A),lst=selectedList(A);
   people.classList.add('o-people');brush.classList.add('o-brush');cal.classList.add('o-cal');det.classList.add('o-detail');lst.classList.add('o-list');
   const bulkCard=h('div',{class:'card o-bulk'},h('h3',{style:'margin-bottom:8px'},'한 번에 선택'),tools,h('p',{class:'muted small',style:'margin-top:8px'},'조사 기간이 있으면 그 기간 전체, 없으면 보고 있는 달에 적용돼요. 위에서 고른 응답 종류로 채워요.'));
-  return h('div',null,isGuest()?h('div',{style:'margin-bottom:16px'},infoCard()):null,
+  return h('div',null,isGuest()?h('div',{style:'margin-bottom:16px'},infoCard(!p)):null,
     h('div',{class:'grid g-main flat'},h('div',{class:'stack col'},cal,det,lst),h('div',{class:'stack col sticky-col'},people,bulkCard,brush)),
     bottomArea(A));
 }
@@ -1607,7 +1629,7 @@ function renderChrome(){
   if(m.deadline){const n=diffDays(m.deadline,t);dd=n>0?'응답 마감 D-'+n:n===0?'오늘 응답 마감':'응답 마감됨'}
   $('#top').replaceChildren(h('div',{class:'top-in'},
     h('div',{class:'brand'},h('span',{html:LOGO,style:'display:flex'}),h('div',null,h('h1',null,'우리 언제 만날까요?'),h('p',null,m.name||'모임 이름을 설정해 주세요'))),
-    h('div',{class:'top-r'},state.online?h('span',{id:'syncpill',class:'pill sync '+sync.st,role:'status'}):null,h('span',{class:'pill'},ic('cal'),'오늘 '+fmtKo(t)),dd?h('span',{class:'pill amber'},dd):null,
+    h('div',{class:'top-r'},state.online?h('span',{id:'syncpill',class:'pill sync '+sync.st,role:'status'}):null,h('span',{class:'pill'},ic('cal'),h('span',{class:'long'},'오늘 '+fmtKo(t)),h('span',{class:'short'},fmtMD(t))),dd?h('span',{class:'pill amber'},dd):null,
       h('button',{type:'button',class:'icon-btn','aria-label':isDark()?'라이트 모드로 전환':'다크 모드로 전환',title:isDark()?'라이트 모드':'다크 모드','data-fk':'theme',onclick:()=>{state.ui.theme=isDark()?'light':'dark';applyTheme();save();render()}},ic(isDark()?'sun':'moon')))));
   document.title=(m.name?m.name+' · ':'')+'우리 언제 만날까요?';
   $('#tabs').replaceChildren(h('div',{class:'tabs-in'},tabsFor().map(([k,l,i])=>h('button',{type:'button',class:'tab','aria-current':tab===k?'page':null,'data-fk':'tab:'+k,onclick:()=>go(k)},ic(i),l))));
