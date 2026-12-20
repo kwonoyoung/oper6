@@ -116,6 +116,15 @@ h3{font-size:17px;margin:0;font-weight:700}
 .tbl .when{color:var(--ink-2);font-size:12.5px;white-space:nowrap}
 .tbl .ops{white-space:nowrap;text-align:right}
 .tbl .ops .btn{margin-left:4px}
+.tbl .sel{width:40px;text-align:center}
+.tbl .sel input{width:19px;height:19px;accent-color:var(--red);cursor:pointer}
+.tbl tr.dup td{background:#FFF6EC!important}
+.tbl tr.dup.same td{background:#FDECEC!important}
+.tbl tr.picked td{background:#FADADB!important}
+.badge{display:inline-block;margin-left:6px;padding:1px 8px 0;border-radius:999px;font-size:11.5px;font-weight:700;background:#FFE3C7;color:#A14A00;white-space:nowrap;vertical-align:1px}
+.badge.same{background:var(--red-soft);color:var(--red-2)}
+.selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 14px;padding:10px 12px;border-radius:12px;background:#F6F8F9;border:1px solid var(--line)}
+.selbar .sp{flex:1}
 .tbl .note{color:var(--ink-2);font-size:13px}
 .empty{padding:30px 14px;text-align:center;color:var(--ink-2);border:1.5px dashed var(--line);border-radius:var(--r-sm);font-size:14px}
 @media (max-width:720px){
@@ -126,6 +135,9 @@ h3{font-size:17px;margin:0;font-weight:700}
   .tbl td{border:0;padding:2px 0;display:flex;gap:10px}
   .tbl td::before{content:attr(data-l);flex:0 0 88px;color:var(--ink-2);font-size:12.5px;padding-top:2px}
   .tbl .num,.tbl .arr{display:none}
+  .tbl td.sel{position:absolute;right:12px;top:12px;width:auto}
+  .tbl td.sel::before{display:none}
+  .tbl tr{position:relative}
   .tbl td.org{font-weight:700;font-size:16px;color:var(--g)}
   .tbl td.org::before{display:none}
   .tbl .ops{justify-content:flex-end;padding-top:8px}
@@ -305,7 +317,14 @@ footer button{background:none;border:0;color:rgba(255,255,255,.75);text-decorati
       <div class="tools">
         <label class="sr" for="aq">검색</label>
         <input class="inp" id="aq" type="search" placeholder="기관명·성명 검색">
+        <label class="chk"><input type="checkbox" id="adm-dup">중복만 보기</label>
         <button class="btn ghost sm" type="button" id="adm-out">로그아웃</button>
+      </div>
+      <div class="selbar" id="adm-selbar">
+        <span id="adm-dupinfo" class="meta"></span>
+        <span class="sp"></span>
+        <button class="btn sm" type="button" id="adm-pickdup">같은 내용 중복 → 이전 제출 선택</button>
+        <button class="btn sm red" type="button" id="adm-delsel" disabled>선택 삭제 (0)</button>
       </div>
       <div id="adm-list"></div>
     </div>
@@ -387,11 +406,14 @@ function render(){
 function tableFor(rows,opts){
   if(!rows.length)return el('div',{class:'empty',text:opts.empty||'아직 제출된 내역이 없습니다.'});
   const head=['번호','기관명','전임자','','후임자 기관명','후임자'];if(opts.note)head.push('비고');head.push('입력일시');if(opts.ops)head.push('');
+  const sel=opts.sel,flags=opts.flags||new Map();
+  const allOn=sel&&rows.length&&rows.every(r=>sel.has(r.id));
   return el('table',{class:'tbl'},
-    el('thead',null,el('tr',null,head.map((h,i)=>el('th',{scope:'col',class:i===0?'num':null,text:h,'aria-hidden':h===''&&i===3?'true':null})))),
-    el('tbody',null,rows.map((r,i)=>el('tr',null,
+    el('thead',null,el('tr',null,sel?el('th',{class:'sel',scope:'col'},el('input',{type:'checkbox','aria-label':'보이는 내역 모두 선택',checked:allOn?true:null,onchange:e=>opts.onSelAll(e.target.checked)})):null,head.map((h,i)=>el('th',{scope:'col',class:i===0?'num':null,text:h,'aria-hidden':h===''&&i===3?'true':null})))),
+    el('tbody',null,rows.map((r,i)=>{const f=flags.get(r.id);return el('tr',{class:[f?'dup '+f.cls:'',sel&&sel.has(r.id)?'picked':''].join(' ').trim()||null},
+      sel?el('td',{class:'sel'},el('input',{type:'checkbox','aria-label':`${r.org} ${r.prev} 선택`,checked:sel.has(r.id)?true:null,onchange:e=>opts.onSel(r.id,e.target.checked)})):null,
       el('td',{class:'num',text:i+1}),
-      el('td',{class:'org','data-l':'기관명',text:r.org}),
+      el('td',{class:'org','data-l':'기관명'},r.org,f?el('span',{class:'badge '+f.cls,text:f.label}):null),
       el('td',{'data-l':'전임자',text:r.prev}),
       el('td',{class:'arr','aria-hidden':'true'},'→'),
       el('td',{'data-l':'후임자 기관',text:r.next_org}),
@@ -401,7 +423,7 @@ function tableFor(rows,opts){
       opts.ops?el('td',{class:'ops'},
         el('button',{class:'btn sm',type:'button',disabled:opts.canEdit?null:true,onclick:()=>editRow(r,opts.admin)},'수정'),
         el('button',{class:'btn sm ghost',type:'button',disabled:opts.canEdit?null:true,onclick:()=>delRow(r,opts.admin)},'삭제')):null
-    ))));
+    )})));
 }
 function renderMine(){
   $('mine-sec').hidden=!S.mine.length;
@@ -422,10 +444,43 @@ function renderAdmin(){
   $('k-last').textContent=last?fmt(last,true):'-';
   $('adm-open').checked=S.open;$('adm-open-t').textContent=S.open?'접수 중':'접수 마감';
   if(document.activeElement!==$('adm-dl'))$('adm-dl').value=S.deadline;
-  const q=norm($('aq').value);
-  const rows=S.rows.filter(r=>!q||[r.org,r.prev,r.next_org,r.next].some(x=>norm(x).includes(q)));
-  $('adm-list').replaceChildren(tableFor(rows,{ops:true,canEdit:true,admin:true,empty:q?'검색 결과가 없습니다.':'아직 제출된 내역이 없습니다.'}));
+  const {flags,older}=dupInfo(S.rows);
+  for(const id of [...ADM_SEL])if(!S.rows.some(r=>r.id===id))ADM_SEL.delete(id);
+  const q=norm($('aq').value),onlyDup=$('adm-dup').checked;
+  const rows=S.rows.filter(r=>(!q||[r.org,r.prev,r.next_org,r.next].some(x=>norm(x).includes(q)))&&(!onlyDup||flags.has(r.id)))
+    .sort((a,b)=>a.org.localeCompare(b.org,'ko')||String(a.created).localeCompare(String(b.created)));
+  const nSame=[...flags.values()].filter(f=>f.cls==='same').length,nPrev=flags.size-nSame;
+  $('adm-dupinfo').textContent=flags.size?`중복 의심 ${flags.size}건 (같은 내용 ${nSame}건 · 같은 전임자 ${nPrev}건) — 기관명 가나다순으로 묶어 보여 줍니다.`:'중복 제출 없음 · 기관명 가나다순';
+  $('adm-pickdup').disabled=!older.length;
+  $('adm-delsel').disabled=!ADM_SEL.size;$('adm-delsel').textContent=`선택 삭제 (${ADM_SEL.size})`;
+  $('adm-list').replaceChildren(tableFor(rows,{ops:true,canEdit:true,admin:true,sel:ADM_SEL,flags,
+    onSel:(id,on)=>{on?ADM_SEL.add(id):ADM_SEL.delete(id);renderAdmin()},
+    onSelAll:on=>{for(const r of rows)on?ADM_SEL.add(r.id):ADM_SEL.delete(r.id);renderAdmin()},
+    empty:onlyDup?'중복 의심 내역이 없습니다.':q?'검색 결과가 없습니다.':'아직 제출된 내역이 없습니다.'}));
 }
+const ADM_SEL=new Set();
+/* 중복 판단: 같은 기관+전임자. 네 칸이 모두 같으면 '같은 내용 중복', 후임자만 다르면 '같은 전임자' */
+function dupInfo(rows){
+  const g=new Map(),flags=new Map(),older=[];
+  for(const r of rows){const k=norm(r.org)+'|'+norm(r.prev);if(!g.has(k))g.set(k,[]);g.get(k).push(r)}
+  for(const list of g.values()){if(list.length<2)continue;
+    const byFull=new Map();for(const r of list){const k=norm(r.next_org)+'|'+norm(r.next);if(!byFull.has(k))byFull.set(k,[]);byFull.get(k).push(r)}
+    for(const same of byFull.values()){
+      if(same.length>1){same.sort((a,b)=>String(a.created).localeCompare(String(b.created)));same.forEach((r,i)=>{flags.set(r.id,{cls:'same',label:`같은 내용 ${same.length}건`});if(i<same.length-1)older.push(r.id)})}
+      else flags.set(same[0].id,{cls:'prev',label:'같은 전임자'})}
+  }
+  return {flags,older};
+}
+$('adm-dup').addEventListener('change',renderAdmin);
+$('adm-pickdup').addEventListener('click',()=>{const {older}=dupInfo(S.rows);ADM_SEL.clear();older.forEach(id=>ADM_SEL.add(id));$('adm-dup').checked=true;renderAdmin();toast(`같은 내용으로 여러 번 제출된 것 중 이전 제출 ${older.length}건을 선택했습니다. 확인 후 「선택 삭제」를 누르세요.`)});
+$('adm-delsel').addEventListener('click',async()=>{
+  const list=S.rows.filter(r=>ADM_SEL.has(r.id));if(!list.length)return;
+  const ok=await dialog(`선택한 ${list.length}건을 삭제할까요?`,[el('ul',{class:'sum'},list.slice(0,30).map(r=>el('li',null,`${r.org} · ${r.prev} → `,el('span',{class:'to'},r.next),el('small',null,`후임자 기관: ${r.next_org} · 입력 ${fmt(r.created,true)}`)))),list.length>30?el('p',null,`외 ${list.length-30}건`):null,el('p',{style:'margin:12px 0 0'},'삭제하면 되돌릴 수 없습니다.')],[{t:'취소',cls:'ghost',v:false},{t:`${list.length}건 삭제`,cls:'red',v:true}]);
+  if(!ok)return;
+  const b=$('adm-delsel');b.disabled=true;b.replaceChildren(el('span',{class:'load','aria-hidden':'true'}),' 삭제 중');
+  let done=0,fail=0;for(const r of list){const res=await rpc('insa_delete',{p_id:r.id,p_token:null,p_admin_key:ADMIN});if(res&&res.ok){done++;ADM_SEL.delete(r.id)}else fail++}
+  toast(fail?`${done}건 삭제, ${fail}건 실패했습니다. 새로고침 후 다시 시도해 주세요.`:`${done}건 삭제했습니다.`,!!fail);load(true);
+});
 
 /* ===== 입력 폼 ===== */
 function syncSame(){const s=$('same'),i=$('next_org');i.disabled=s.checked||!S.open;i.dataset.lock=s.checked?'1':'';if(s.checked){i.value=clean($('org').value,60);i.removeAttribute('aria-invalid');$('next_org-err').textContent=''}}
