@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#086954">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src 'self'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src https://eqpiuszmgrwituwprgdc.supabase.co">
+<title>2027. 1. 1.자 급여 업무 담당자 변경 보고</title>
+<style>
+@font-face{font-family:"Gmarket Sans";font-weight:500;font-display:swap;src:url(fonts/GmarketSansMedium-sub.woff2) format("woff2")}
+@font-face{font-family:"Gmarket Sans";font-weight:700;font-display:swap;src:url(fonts/GmarketSansBold-sub.woff2) format("woff2")}
+:root{
+  --g:#086954;--g-2:#0A7C63;--g-deep:#06503F;--g-soft:#E7F2EE;--g-line:#B9D6CC;
+  --red:#EC3D44;--red-2:#C9282F;--red-soft:#FDECEC;--orange:#FF6600;
+  --ink:#1D2B2F;--ink-2:#5A6870;--line:#DCE4E7;--bar:#ECEFF0;--sky:#D1E3ED;--paper:#fff;
+  --r:22px;--r-sm:14px;
+  --font:"Gmarket Sans","Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:500 16px/1.6 var(--font);color:var(--ink);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere;
+  background:var(--g);
+  background-image:radial-gradient(circle at 12% 18%,rgba(255,255,255,.18) 0 2px,transparent 3px),radial-gradient(circle at 78% 9%,rgba(255,255,255,.14) 0 2.5px,transparent 3.5px),radial-gradient(circle at 46% 30%,rgba(255,255,255,.10) 0 1.5px,transparent 2.5px),radial-gradient(circle at 90% 34%,rgba(255,255,255,.16) 0 2px,transparent 3px),radial-gradient(circle at 30% 6%,rgba(255,255,255,.12) 0 1.5px,transparent 2.5px);
+  background-size:520px 360px;background-attachment:fixed;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;color:var(--g);padding:10px 14px;border-radius:10px;z-index:99}
+.skip:focus{left:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* hero */
+.hero{max-width:980px;margin:0 auto;padding:36px 20px 26px;color:#fff;text-align:center}
+.pill{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:6px 16px 4px;font-weight:700;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.hero h1{margin:14px 0 6px;font-size:clamp(26px,5.6vw,40px);line-height:1.25;font-weight:700;letter-spacing:-.03em}
+.hero p{margin:0 auto;max-width:620px;color:rgba(255,255,255,.86);font-size:15px}
+.stat{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.stat>span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 14px 4px;font-size:14px;color:#fff}
+.stat>span b{font-weight:700}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#6EE7A8;margin-right:6px;vertical-align:1px;box-shadow:0 0 0 3px rgba(110,231,168,.25)}
+.dot.off{background:#FF9A9E;box-shadow:0 0 0 3px rgba(255,154,158,.25)}
+
+/* panel (PPT window) */
+.panel{max-width:980px;margin:0 auto 26px;background:var(--paper);border-radius:var(--r);box-shadow:0 18px 50px rgba(0,0,0,.22);overflow:hidden}
+.bar{background:var(--bar);display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-style:italic;font-size:19px;letter-spacing:-.02em;color:var(--g);white-space:nowrap}
+.brand em{color:var(--red);font-style:italic}
+.brand small{display:block;font-style:normal;font-weight:500;font-size:11px;color:var(--ink-2);letter-spacing:0}
+.bar .sp{flex:1}
+.tabs{display:flex;gap:4px;padding:10px 14px 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;min-height:48px;padding:0 18px;border:0;background:none;border-bottom:4px solid transparent;color:var(--ink-2);font-weight:700;font-size:16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tab[aria-selected=true]{color:var(--g);border-bottom-color:var(--red)}
+.tab .n{background:var(--g-soft);color:var(--g);border-radius:999px;padding:2px 8px 0;font-size:12px}
+.body{padding:26px 24px 30px}
+@media (max-width:560px){.body{padding:20px 14px 24px}.bar{padding:12px 14px}.hero{padding:26px 16px 20px}}
+
+h2{font-size:20px;margin:0 0 4px;font-weight:700;letter-spacing:-.02em}
+h3{font-size:17px;margin:0;font-weight:700}
+.lead{color:var(--ink-2);font-size:14px;margin:0 0 18px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px;padding:0;list-style:none}
+.steps li{display:flex;align-items:center;gap:8px;background:var(--g-soft);border-radius:999px;padding:6px 14px 4px 6px;font-size:14px;color:var(--g-deep)}
+.steps b{width:24px;height:24px;border-radius:50%;background:var(--g);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;padding-top:2px}
+
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld>span{font-weight:700;font-size:14px}
+.fld>span i{color:var(--red);font-style:normal;margin-left:2px}
+.fld .hint{font-size:12.5px;color:var(--ink-2)}
+.inp{width:100%;min-height:48px;padding:11px 14px 9px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:16px}
+.inp:focus{border-color:var(--g);outline:none;box-shadow:0 0 0 4px rgba(8,105,84,.14)}
+.inp:disabled{background:var(--bar);color:var(--ink-2)}
+.inp[aria-invalid=true]{border-color:var(--red);box-shadow:0 0 0 4px rgba(236,61,68,.12)}
+.err{color:var(--red-2);font-size:13px;font-weight:700;min-height:0}
+.org-box{background:var(--g-soft);border:1.5px solid var(--g-line);border-radius:var(--r-sm);padding:16px}
+
+.rows{display:flex;flex-direction:column;gap:14px;margin:18px 0 12px}
+.row{border:1.5px solid var(--line);border-radius:var(--r-sm);padding:14px 16px 16px;position:relative;background:#fff}
+.row-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.row-h h3{color:var(--g);font-size:15px}
+.row-h h3 b{display:inline-block;background:var(--red);color:#fff;border-radius:6px;padding:2px 7px 0;margin-right:6px;font-size:12px}
+.grid{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end}
+.arrow{align-self:center;margin-top:24px;color:var(--red);font-size:22px;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.chk{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2);cursor:pointer;min-height:32px}
+.chk input{width:18px;height:18px;accent-color:var(--g)}
+@media (max-width:640px){.grid{grid-template-columns:1fr}.arrow{display:none}.grid2{grid-template-columns:1fr}}
+
+.btn{min-height:48px;padding:0 20px;border-radius:999px;border:1.5px solid var(--g);background:#fff;color:var(--g);font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;white-space:nowrap;text-decoration:none;padding-top:2px}
+.btn:hover{background:var(--g-soft)}
+.btn.primary{background:var(--g);color:#fff}
+.btn.primary:hover{background:var(--g-deep)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.red:hover{background:var(--red-2)}
+.btn.ghost{border-color:var(--line);color:var(--ink-2)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:13.5px}
+.btn.dash{border-style:dashed;width:100%;border-radius:var(--r-sm)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.icon-x{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--ink-2);cursor:pointer;font-size:18px;line-height:1}
+.icon-x:hover{border-color:var(--red);color:var(--red)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:20px}
+.actions .btn.primary{min-width:180px}
+@media (max-width:560px){.actions .btn{flex:1}}
+
+.notice{border-radius:var(--r-sm);padding:14px 16px;font-size:14px;margin:0 0 18px;display:flex;gap:10px;align-items:flex-start}
+.notice.closed{background:var(--red-soft);color:var(--red-2);border:1.5px solid #F6C3C5}
+.notice.ok{background:var(--g-soft);color:var(--g-deep);border:1.5px solid var(--g-line)}
+.notice.info{background:#F3F7F9;color:var(--ink-2);border:1.5px solid var(--line)}
+
+.sec{margin-top:30px;padding-top:22px;border-top:1px dashed var(--line)}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+
+/* table */
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools .inp{flex:1;min-width:200px}
+.meta{font-size:12.5px;color:var(--ink-2)}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px}
+.tbl th{background:var(--g);color:#fff;font-weight:700;text-align:left;padding:11px 12px 9px;white-space:nowrap}
+.tbl th:first-child{border-top-left-radius:12px}.tbl th:last-child{border-top-right-radius:12px}
+.tbl td{padding:11px 12px 9px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tbody tr:nth-child(even) td{background:#F8FAFB}
+.tbl .num{color:var(--ink-2);width:48px;text-align:center}
+.tbl .arr{color:var(--red);font-weight:700;width:24px;padding-left:0;padding-right:0;text-align:center}
+.tbl .to{color:var(--g);font-weight:700}
+.tbl .when{color:var(--ink-2);font-size:12.5px;white-space:nowrap}
+.tbl .ops{white-space:nowrap;text-align:right}
+.tbl .ops .btn{margin-left:4px}
+.tbl .note{color:var(--ink-2);font-size:13px}
+.empty{padding:30px 14px;text-align:center;color:var(--ink-2);border:1.5px dashed var(--line);border-radius:var(--r-sm);font-size:14px}
+@media (max-width:720px){
+  .tbl thead{display:none}
+  .tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+  .tbl tr{border:1.5px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;margin-bottom:10px;background:#fff}
+  .tbl tbody tr:nth-child(even) td{background:none}
+  .tbl td{border:0;padding:2px 0;display:flex;gap:10px}
+  .tbl td::before{content:attr(data-l);flex:0 0 88px;color:var(--ink-2);font-size:12.5px;padding-top:2px}
+  .tbl .num,.tbl .arr{display:none}
+  .tbl td.org{font-weight:700;font-size:16px;color:var(--g)}
+  .tbl td.org::before{display:none}
+  .tbl .ops{justify-content:flex-end;padding-top:8px}
+  .tbl .ops::before{display:none}
+}
+
+/* admin */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.kpi{background:var(--g-soft);border-radius:var(--r-sm);padding:14px 16px}
+.kpi small{display:block;color:var(--g-deep);font-size:13px}
+.kpi b{font-size:28px;color:var(--g);line-height:1.2}
+.kpi.red{background:var(--red-soft)}.kpi.red small{color:var(--red-2)}.kpi.red b{color:var(--red)}
+@media (max-width:560px){.cards{grid-template-columns:1fr 1fr}.cards .kpi:last-child{grid-column:1/-1}}
+.adm-box{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+.adm-box .box{border:1.5px solid var(--line);border-radius:var(--r-sm);padding:16px}
+.adm-box .box h3{margin-bottom:10px}
+@media (max-width:720px){.adm-box{grid-template-columns:1fr}}
+.switch{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:44px}
+.switch input{appearance:none;width:52px;height:30px;border-radius:999px;background:#C8D1D5;position:relative;cursor:pointer;transition:background .15s;flex:0 0 auto}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch input:checked{background:var(--g)}
+.switch input:checked::after{left:25px}
+.inline{display:flex;gap:8px}
+.inline .inp{flex:1}
+
+/* dialog & toast */
+dialog{border:0;border-radius:var(--r);padding:0;width:min(94vw,520px);max-height:88vh;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(6,40,32,.55)}
+.dlg-h{background:var(--bar);padding:16px 20px;border-bottom:1px solid var(--line)}
+.dlg-b{padding:18px 20px;overflow:auto;max-height:60vh}
+.dlg-f{display:flex;gap:10px;justify-content:flex-end;padding:0 20px 18px;flex-wrap:wrap}
+.dlg-b p{margin:0 0 12px;color:var(--ink-2);font-size:14.5px;white-space:pre-line}
+.sum{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.sum li{background:var(--g-soft);border-radius:12px;padding:10px 12px;font-size:14.5px}
+.sum li .to{color:var(--g);font-weight:700}
+.sum li small{display:block;color:var(--ink-2);font-size:12.5px}
+.warn{color:var(--red-2);font-weight:700;font-size:13px;display:block}
+.dlg-b .fld{margin-bottom:12px}
+#toasts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:200;width:min(92vw,440px);pointer-events:none}
+.toast{background:var(--ink);color:#fff;padding:13px 16px 11px;border-radius:14px;font-weight:700;font-size:14px;box-shadow:0 10px 28px rgba(0,0,0,.3);animation:tin .18s ease-out}
+.toast.bad{background:var(--red)}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+footer{max-width:980px;margin:0 auto;padding:0 20px 34px;color:rgba(255,255,255,.75);font-size:13px;text-align:center}
+footer button{background:none;border:0;color:rgba(255,255,255,.75);text-decoration:underline;cursor:pointer;font-size:13px;padding:6px}
+.load{display:inline-block;width:16px;height:16px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-3px}
+@keyframes spin{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+
+<header class="hero">
+  <span class="pill">2027. 1. 1.자 정기인사</span>
+  <h1>급여 업무 담당자 변경 보고</h1>
+  <p>급여 업무 담당자가 바뀌는 기관만 입력해 주세요.<br>입력한 내용은 도교육청 재무과 보수 담당에게 바로 전달됩니다.</p>
+  <div class="stat" aria-live="polite">
+    <span id="st-open"><span class="load" aria-hidden="true"></span> 불러오는 중</span>
+    <span>제출 <b id="st-cnt">-</b>건</span>
+    <span>기관 <b id="st-org">-</b>곳</span>
+    <span id="st-dl" hidden></span>
+  </div>
+</header>
+
+<main id="main" class="panel">
+  <div class="bar">
+    <div class="brand">2027 <em>급여 담당자 변경</em><small>전북특별자치도교육청 재무과 · 보수 업무</small></div>
+    <span class="sp"></span>
+    <button class="btn sm ghost" id="btn-refresh" type="button" aria-label="새로고침">↻ 새로고침</button>
+  </div>
+  <div class="tabs" role="tablist" aria-label="메뉴">
+    <button class="tab" role="tab" id="tab-input" aria-controls="pane-input" aria-selected="true">✎ 변경 사항 입력</button>
+    <button class="tab" role="tab" id="tab-list" aria-controls="pane-list" aria-selected="false" tabindex="-1">제출 현황 <span class="n" id="tab-cnt">0</span></button>
+    <button class="tab" role="tab" id="tab-admin" aria-controls="pane-admin" aria-selected="false" tabindex="-1" hidden>관리자</button>
+  </div>
+
+  <!-- 입력 -->
+  <section class="body" id="pane-input" role="tabpanel" aria-labelledby="tab-input">
+    <div id="closed-note" class="notice closed" hidden>⛔ <div><b>접수가 마감되었습니다.</b><br>추가·수정이 필요하면 도교육청 재무과 보수 담당에게 연락해 주세요.</div></div>
+    <ol class="steps" aria-label="입력 순서">
+      <li><b>1</b>기관명</li><li><b>2</b>전임자 → 후임자</li><li><b>3</b>제출하기</li>
+    </ol>
+    <form id="f" novalidate autocomplete="off">
+      <div class="org-box">
+        <label class="fld"><span>기관명<i aria-hidden="true">*</i></span>
+          <input class="inp" id="org" name="org" maxlength="60" list="org-list" placeholder="예: 전주○○초등학교" required aria-describedby="org-err">
+          <span class="err" id="org-err" role="alert"></span>
+        </label>
+        <datalist id="org-list"></datalist>
+      </div>
+      <div class="rows" id="rows"></div>
+      <button class="btn dash" type="button" id="add-row">＋ 담당자 추가 (한 기관에 여러 명 변경 시)</button>
+      <div class="actions">
+        <button class="btn ghost" type="button" id="btn-reset">다시 쓰기</button>
+        <button class="btn primary" type="submit" id="btn-submit">제출하기</button>
+      </div>
+    </form>
+
+    <div class="sec" id="mine-sec" hidden>
+      <div class="sec-h"><div><h2>이 기기에서 제출한 내역</h2><p class="lead" style="margin:0">제출한 브라우저에서만 보이며, 접수 기간 중에는 수정·삭제할 수 있습니다.</p></div></div>
+      <div id="mine"></div>
+    </div>
+  </section>
+
+  <!-- 현황 -->
+  <section class="body" id="pane-list" role="tabpanel" aria-labelledby="tab-list" hidden>
+    <h2>제출 현황</h2>
+    <p class="lead">우리 기관이 제출되었는지 확인할 수 있습니다. 개인정보 보호를 위해 성명은 일부를 가려 표시합니다.</p>
+    <div class="tools">
+      <label class="sr" for="q">기관명·성명 검색</label>
+      <input class="inp" id="q" type="search" placeholder="기관명으로 찾기">
+      <span class="meta" id="list-meta"></span>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <!-- 관리자 -->
+  <section class="body" id="pane-admin" role="tabpanel" aria-labelledby="tab-admin" hidden>
+    <div id="adm-login">
+      <h2>관리자 로그인</h2>
+      <p class="lead">보수 담당자용 화면입니다. 관리자 키를 입력하면 전체 성명 확인·수정·삭제와 엑셀 다운로드를 할 수 있습니다.</p>
+      <form id="adm-f" class="inline" novalidate>
+        <label class="sr" for="adm-key">관리자 키</label>
+        <input class="inp" id="adm-key" type="password" autocomplete="current-password" maxlength="64" placeholder="관리자 키">
+        <button class="btn primary" type="submit">확인</button>
+      </form>
+    </div>
+    <div id="adm-main" hidden>
+      <div class="sec-h" style="margin-bottom:16px">
+        <div><h2>관리자 화면</h2><p class="lead" style="margin:0">최종 자료는 엑셀로 내려받아 확인하세요.</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn red" type="button" id="xlsx">⬇ 엑셀 다운로드</button>
+          <button class="btn" type="button" id="copy-link">기관 안내 링크 복사</button>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="kpi"><small>제출 건수</small><b id="k-cnt">0</b></div>
+        <div class="kpi"><small>제출 기관</small><b id="k-org">0</b></div>
+        <div class="kpi red"><small>마지막 입력</small><b id="k-last" style="font-size:17px">-</b></div>
+      </div>
+      <div class="adm-box">
+        <div class="box">
+          <h3>접수 상태</h3>
+          <label class="switch"><input type="checkbox" id="adm-open" role="switch"><span id="adm-open-t">접수 중</span></label>
+          <p class="meta" style="margin:6px 0 0">끄면 기관에서 새로 입력·수정·삭제할 수 없습니다.</p>
+        </div>
+        <div class="box">
+          <h3>마감 안내 문구</h3>
+          <div class="inline"><label class="sr" for="adm-dl">마감 안내</label>
+            <input class="inp" id="adm-dl" maxlength="40" placeholder="예: 12. 24.(목) 18:00까지">
+            <button class="btn" type="button" id="adm-dl-save">저장</button></div>
+          <p class="meta" style="margin:6px 0 0">첫 화면 위쪽에 표시됩니다. 비우면 숨겨집니다.</p>
+        </div>
+      </div>
+      <div class="tools">
+        <label class="sr" for="aq">검색</label>
+        <input class="inp" id="aq" type="search" placeholder="기관명·성명·비고 검색">
+        <button class="btn ghost sm" type="button" id="adm-out">로그아웃</button>
+      </div>
+      <div id="adm-list"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  문의: 전북특별자치도교육청 재무과 보수 담당 · 입력 자료는 급여 업무 담당자 변경 확인에만 사용합니다.
+  <br><button type="button" id="to-admin">관리자</button>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlg-t">
+  <div class="dlg-h"><h3 id="dlg-t"></h3></div>
+  <div class="dlg-b" id="dlg-b"></div>
+  <div class="dlg-f" id="dlg-f"></div>
+</dialog>
+<div id="toasts" aria-live="assertive"></div>
+
+<script>
+'use strict';
+/* ===== 설정 (공개 키만 사용 · 비밀 키 없음) ===== */
+const SB_URL='https://eqpiuszmgrwituwprgdc.supabase.co',SB_KEY='sb_publishable_SN2iYw3cBqstKGIS3NdoTw_5ghetwqQ';
+const PAGE_URL='https://kwonoyoung.github.io/oper6/insa.html';
+const LS_TOKEN='insa2027-token',LS_ADMIN='insa2027-admin',MAX_ROWS=10;
+const MSG={closed:'접수가 마감되었습니다. 재무과 보수 담당에게 연락해 주세요.',denied:'수정 권한이 없습니다. 입력한 브라우저에서 시도하거나 보수 담당에게 연락해 주세요.',bad_input:'입력값을 확인해 주세요.',full:'저장 공간이 가득 찼습니다. 보수 담당에게 연락해 주세요.',bad_token:'브라우저 저장소를 확인해 주세요.'};
+
+/* ===== 공통 ===== */
+const $=id=>document.getElementById(id);
+function el(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const[k,v]of Object.entries(attrs)){if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}for(const k of kids.flat()){if(k==null||k===false)continue;e.append(k.nodeType?k:document.createTextNode(String(k)))}return e}
+const clean=(s,n)=>String(s==null?'':s).replace(/[\u0000-\u001f\u007f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,n);
+const norm=s=>clean(s,60).normalize('NFC').replace(/\s+/g,'').toLowerCase();
+const mask=t=>{t=String(t||'');const a=[...t];if(a.length<=1)return t;if(a.length===2)return a[0]+'*';return a[0]+'*'.repeat(a.length-2)+a[a.length-1]};
+function fmt(ts,short){if(!ts)return '';const d=new Date(ts);if(isNaN(d))return '';const p=n=>String(n).padStart(2,'0');
+  return short?`${d.getMonth()+1}. ${d.getDate()}. ${p(d.getHours())}:${p(d.getMinutes())}`:`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`}
+function rid(n){const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',b=new Uint8Array(n);crypto.getRandomValues(b);let s='';for(const x of b)s+=A[x%A.length];return s}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+function toast(msg,bad){const t=el('div',{class:'toast'+(bad?' bad':''),role:bad?'alert':'status',text:msg});$('toasts').append(t);setTimeout(()=>t.remove(),bad?5200:3200)}
+
+let TOKEN=lsGet(LS_TOKEN);if(!TOKEN||!/^[A-Za-z0-9]{24}$/.test(TOKEN)){TOKEN=rid(24);lsSet(LS_TOKEN,TOKEN)}
+let ADMIN=lsGet(LS_ADMIN)||'';
+
+async function rpc(fn,args){
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
+  try{const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{}),signal:ctl.signal,cache:'no-store',credentials:'omit'});
+    if(!r.ok)return {ok:false,error:'http'};return await r.json()}
+  catch(e){return {ok:false,error:'net'}}finally{clearTimeout(tm)}
+}
+const errMsg=r=>(r&&MSG[r.error])||'네트워크 연결을 확인한 뒤 다시 시도해 주세요.';
+
+/* ===== 상태 ===== */
+const S={open:true,deadline:'',rows:[],mine:[],admin:false,loaded:false,at:null};
+
+async function load(quiet){
+  const [l,m]=await Promise.all([rpc('insa_list',{p_admin_key:ADMIN||null}),rpc('insa_mine',{p_tokens:[TOKEN]})]);
+  if(!l||!l.ok){if(!quiet)toast(errMsg(l),true);if(!S.loaded)$('st-open').textContent='연결 실패 · 새로고침 해 주세요';return}
+  S.open=!!l.open;S.deadline=l.deadline||'';S.rows=Array.isArray(l.rows)?l.rows:[];S.loaded=true;S.at=new Date();
+  if(ADMIN&&!l.admin){ADMIN='';lsSet(LS_ADMIN,null);if(S.admin)toast('관리자 키가 맞지 않아 로그아웃되었습니다.',true)}
+  S.admin=!!l.admin;
+  if(m&&m.ok)S.mine=m.rows||[];
+  render();
+}
+
+/* ===== 렌더 ===== */
+function orgCount(rows){return new Set(rows.map(r=>norm(r.org))).size}
+function render(){
+  const n=S.rows.length;
+  $('st-open').replaceChildren(el('span',{class:'dot'+(S.open?'':' off'),'aria-hidden':'true'}),S.open?'접수 중':'접수 마감');
+  $('st-cnt').textContent=n;$('st-org').textContent=orgCount(S.rows);$('tab-cnt').textContent=n;
+  const dl=$('st-dl');dl.hidden=!S.deadline;dl.textContent='마감 '+S.deadline;
+  $('closed-note').hidden=S.open;
+  for(const b of $('f').querySelectorAll('input,button'))b.disabled=!S.open||(b.dataset.lock==='1');
+  if(S.open)syncSame();
+  const dlst=$('org-list');dlst.replaceChildren(...[...new Set(S.rows.map(r=>r.org))].sort((a,b)=>a.localeCompare(b,'ko')).map(o=>el('option',{value:o})));
+  renderMine();renderList();
+  $('tab-admin').hidden=!S.admin&&!adminWanted;
+  renderAdmin();
+}
+function tableFor(rows,opts){
+  if(!rows.length)return el('div',{class:'empty',text:opts.empty||'아직 제출된 내역이 없습니다.'});
+  const head=['번호','기관명','전임자','','후임자 기관명','후임자'];if(opts.note)head.push('비고');head.push('입력일시');if(opts.ops)head.push('');
+  return el('table',{class:'tbl'},
+    el('thead',null,el('tr',null,head.map((h,i)=>el('th',{scope:'col',class:i===0?'num':null,text:h,'aria-hidden':h===''&&i===3?'true':null})))),
+    el('tbody',null,rows.map((r,i)=>el('tr',null,
+      el('td',{class:'num',text:i+1}),
+      el('td',{class:'org','data-l':'기관명',text:r.org}),
+      el('td',{'data-l':'전임자',text:r.prev}),
+      el('td',{class:'arr','aria-hidden':'true'},'→'),
+      el('td',{'data-l':'후임자 기관',text:r.next_org}),
+      el('td',{class:'to','data-l':'후임자',text:r.next}),
+      opts.note?el('td',{class:'note','data-l':'비고',text:r.note||'-'}):null,
+      el('td',{class:'when','data-l':'입력일시',text:fmt(r.updated||r.created,true)+(r.updated&&r.created&&new Date(r.updated)-new Date(r.created)>1000?' (수정)':'')}),
+      opts.ops?el('td',{class:'ops'},
+        el('button',{class:'btn sm',type:'button',disabled:opts.canEdit?null:true,onclick:()=>editRow(r,opts.admin)},'수정'),
+        el('button',{class:'btn sm ghost',type:'button',disabled:opts.canEdit?null:true,onclick:()=>delRow(r,opts.admin)},'삭제')):null
+    ))));
+}
+function renderMine(){
+  $('mine-sec').hidden=!S.mine.length;
+  $('mine').replaceChildren(tableFor(S.mine,{ops:true,note:true,canEdit:S.open,admin:false}));
+}
+function renderList(){
+  const q=norm($('q').value);
+  const rows=S.rows.filter(r=>!q||norm(r.org).includes(q)||norm(r.next_org).includes(q));
+  const view=S.admin?S.rows.filter(r=>!q||norm(r.org).includes(q)||norm(r.next_org).includes(q)).map(r=>({...r,prev:mask(r.prev),next:mask(r.next)})):rows;
+  $('list').replaceChildren(tableFor(view,{empty:q?'검색 결과가 없습니다.':'아직 제출된 내역이 없습니다.'}));
+  $('list-meta').textContent=(q?`${view.length}건 표시 · `:'')+(S.at?'갱신 '+fmt(S.at,true):'');
+}
+function renderAdmin(){
+  $('adm-login').hidden=S.admin;$('adm-main').hidden=!S.admin;
+  if(!S.admin)return;
+  $('k-cnt').textContent=S.rows.length;$('k-org').textContent=orgCount(S.rows);
+  const last=S.rows.reduce((a,r)=>{const t=r.updated||r.created;return !a||t>a?t:a},'');
+  $('k-last').textContent=last?fmt(last,true):'-';
+  $('adm-open').checked=S.open;$('adm-open-t').textContent=S.open?'접수 중':'접수 마감';
+  if(document.activeElement!==$('adm-dl'))$('adm-dl').value=S.deadline;
+  const q=norm($('aq').value);
+  const rows=S.rows.filter(r=>!q||[r.org,r.prev,r.next_org,r.next,r.note].some(x=>norm(x).includes(q)));
+  $('adm-list').replaceChildren(tableFor(rows,{ops:true,note:true,canEdit:true,admin:true,empty:q?'검색 결과가 없습니다.':'아직 제출된 내역이 없습니다.'}));
+}
+
+/* ===== 입력 폼 ===== */
+let rowSeq=0;
+function addRow(focus){
+  const box=$('rows');if(box.children.length>=MAX_ROWS){toast(`한 번에 ${MAX_ROWS}명까지 입력할 수 있습니다.`,true);return}
+  const k=++rowSeq;
+  const f=(name,label,ph,req,max)=>el('label',{class:'fld'},el('span',null,label,req?el('i',{'aria-hidden':'true'},'*'):null),
+    el('input',{class:'inp',name,maxlength:max,placeholder:ph,required:req?true:null,autocomplete:'off'}));
+  const same=el('input',{type:'checkbox',name:'same',checked:true});
+  const nextOrg=f('next_org','후임자 기관명','후임자가 근무할 기관',true,60);
+  const row=el('div',{class:'row','data-k':k},
+    el('div',{class:'row-h'},el('h3',null,el('b',null,'변경'),el('span',{class:'idx'})),
+      el('button',{class:'icon-x',type:'button','aria-label':'이 변경 항목 삭제',onclick:()=>{row.remove();renumber()}},'×')),
+    el('div',{class:'grid'},f('prev','전임자 성명','현재 담당자',true,30),el('span',{class:'arrow','aria-hidden':'true'},'→'),f('next','후임자 성명','새 담당자',true,30)),
+    el('div',{class:'grid2'},
+      el('div',{class:'fld'},nextOrg,el('label',{class:'chk'},same,'기관명과 같음')),
+      f('note','비고 (선택)','예: 겸임, 휴직 대체, 1. 15.자 변경',false,200)),
+    el('span',{class:'err',role:'alert'}));
+  same.addEventListener('change',syncSame);
+  box.append(row);renumber();syncSame();
+  if(focus)row.querySelector('[name=prev]').focus();
+}
+function renumber(){const rs=[...$('rows').children];rs.forEach((r,i)=>{r.querySelector('.idx').textContent=i+1;r.querySelector('.icon-x').hidden=rs.length===1});$('add-row').disabled=!S.open||rs.length>=MAX_ROWS}
+function syncSame(){const org=clean($('org').value,60);for(const r of $('rows').children){const s=r.querySelector('[name=same]'),i=r.querySelector('[name=next_org]');i.disabled=s.checked||!S.open;i.dataset.lock=s.checked?'1':'';if(s.checked)i.value=org}}
+function resetForm(keepOrg){const o=$('org').value;$('f').reset();$('rows').replaceChildren();addRow(false);if(keepOrg)$('org').value=o;syncSame();clearErr()}
+function clearErr(){for(const e of document.querySelectorAll('#f [aria-invalid]'))e.removeAttribute('aria-invalid');for(const e of document.querySelectorAll('#f .err'))e.textContent=''}
+function collect(){
+  clearErr();let bad=null;const mark=(inp,msg,errEl)=>{inp.setAttribute('aria-invalid','true');if(errEl&&!errEl.textContent)errEl.textContent=msg;if(!bad)bad=inp};
+  const org=clean($('org').value,60);if(!org)mark($('org'),'기관명을 입력해 주세요.',$('org-err'));
+  const rows=[];const seen=new Set();
+  for(const r of $('rows').children){const g=n=>r.querySelector(`[name=${n}]`),er=r.querySelector('.err');
+    const x={org,prev:clean(g('prev').value,30),next:clean(g('next').value,30),next_org:clean(g('same').checked?org:g('next_org').value,60),note:clean(g('note').value,200)};
+    if(!x.prev)mark(g('prev'),'전임자 성명을 입력해 주세요.',er);
+    if(!x.next)mark(g('next'),'후임자 성명을 입력해 주세요.',er);
+    if(!x.next_org)mark(g('next_org'),'후임자 기관명을 입력해 주세요.',er);
+    if(x.prev&&x.next&&x.prev===x.next)mark(g('next'),'전임자와 후임자가 같습니다.',er);
+    const key=norm(x.prev)+'|'+norm(x.next);if(x.prev&&seen.has(key))mark(g('prev'),'같은 내용이 두 번 입력되었습니다.',er);seen.add(key);
+    rows.push(x)}
+  if(bad){bad.focus();toast('빨간 칸을 확인해 주세요.',true);return null}
+  return rows;
+}
+function dupWarn(x){
+  const o=norm(x.org);
+  return S.rows.some(r=>norm(r.org)===o&&(S.admin?norm(r.prev)===norm(x.prev):r.prev===mask(x.prev)));
+}
+
+/* ===== 대화상자 ===== */
+function dialog(title,body,buttons){
+  const d=$('dlg');$('dlg-t').textContent=title;$('dlg-b').replaceChildren(...[].concat(body));
+  return new Promise(res=>{
+    $('dlg-f').replaceChildren(...buttons.map(b=>el('button',{class:'btn '+(b.cls||''),type:'button',onclick:async()=>{if(b.run){const ok=await b.run();if(ok===false)return}d.close();res(b.v)}},b.t)));
+    d.onclose=()=>res(d.returnValue==='x'?null:undefined);d.oncancel=()=>res(null);
+    d.showModal();const f=d.querySelector('.dlg-b input');(f||d.querySelector('.dlg-f .btn:last-child')).focus();
+  });
+}
+
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();if(!S.open){toast(MSG.closed,true);return}
+  const rows=collect();if(!rows)return;
+  const dups=rows.filter(dupWarn);
+  const ok=await dialog('이대로 제출할까요?',[
+    el('p',null,`${rows[0].org} · ${rows.length}건`),
+    el('ul',{class:'sum'},rows.map(x=>el('li',null,`${x.prev}  →  `,el('span',{class:'to'},x.next),
+      el('small',null,`후임자 기관: ${x.next_org}${x.note?' · 비고: '+x.note:''}`),
+      dupWarn(x)?el('span',{class:'warn'},'⚠ 같은 기관·전임자 내역이 이미 있습니다. 중복이 아닌지 확인해 주세요.'):null))),
+    dups.length?null:el('p',{style:'margin:12px 0 0'},'제출 후에도 이 브라우저에서 수정·삭제할 수 있습니다.')
+  ],[{t:'취소',cls:'ghost',v:false},{t:'제출하기',cls:'primary',v:true}]);
+  if(!ok)return;
+  const btn=$('btn-submit');btn.disabled=true;btn.replaceChildren(el('span',{class:'load','aria-hidden':'true'}),' 제출 중');
+  const r=await rpc('insa_add',{p_rows:rows,p_token:TOKEN});
+  btn.disabled=false;btn.textContent='제출하기';
+  if(!r||!r.ok){toast(errMsg(r),true);if(r&&r.error==='closed')load(true);return}
+  toast(`${rows.length}건 제출되었습니다. 감사합니다!`);
+  resetForm(true);await load(true);
+  $('mine-sec').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('add-row').addEventListener('click',()=>addRow(true));
+$('btn-reset').addEventListener('click',()=>resetForm(false));
+$('org').addEventListener('input',syncSame);
+
+/* ===== 수정·삭제 ===== */
+async function editRow(r,admin){
+  const inp=(k,label,v,max)=>el('label',{class:'fld'},el('span',null,label),el('input',{class:'inp','data-k':k,value:v||'',maxlength:max}));
+  const body=[inp('org','기관명',r.org,60),inp('prev','전임자 성명',r.prev,30),inp('next_org','후임자 기관명',r.next_org,60),inp('next','후임자 성명',r.next,30),inp('note','비고',r.note,200),el('span',{class:'err',id:'ed-err',role:'alert'})];
+  await dialog('변경 내역 수정',body,[{t:'취소',cls:'ghost',v:false},{t:'저장',cls:'primary',v:true,run:async()=>{
+    const v={};for(const i of $('dlg-b').querySelectorAll('[data-k]'))v[i.dataset.k]=clean(i.value,i.maxLength);
+    if(!v.org||!v.prev||!v.next||!v.next_org){$('ed-err').textContent='비고를 뺀 모든 칸을 입력해 주세요.';return false}
+    const res=await rpc('insa_update',{p_id:r.id,p_token:admin?null:TOKEN,p_admin_key:admin?ADMIN:null,p_row:v});
+    if(!res||!res.ok){$('ed-err').textContent=errMsg(res);return false}
+    toast('수정되었습니다.');load(true);return true}}]);
+}
+async function delRow(r,admin){
+  const ok=await dialog('이 내역을 삭제할까요?',[el('p',null,`${r.org}\n${r.prev} → ${r.next}\n\n삭제하면 되돌릴 수 없습니다.`)],[{t:'취소',cls:'ghost',v:false},{t:'삭제',cls:'red',v:true}]);
+  if(!ok)return;
+  const res=await rpc('insa_delete',{p_id:r.id,p_token:admin?null:TOKEN,p_admin_key:admin?ADMIN:null});
+  if(!res||!res.ok){toast(errMsg(res),true);return}
+  toast('삭제되었습니다.');load(true);
+}
+
+/* ===== 탭 ===== */
+let adminWanted=false;
+const TABS=['input','list','admin'];
+function selectTab(t,focus){
+  for(const x of TABS){const on=x===t;$('tab-'+x).setAttribute('aria-selected',on);$('tab-'+x).tabIndex=on?0:-1;$('pane-'+x).hidden=!on}
+  if(focus)$('tab-'+t).focus();
+}
+for(const x of TABS){$('tab-'+x).addEventListener('click',()=>selectTab(x));
+  $('tab-'+x).addEventListener('keydown',e=>{const vis=TABS.filter(t=>!$('tab-'+t).hidden),i=vis.indexOf(x);
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();selectTab(vis[(i+(e.key==='ArrowRight'?1:vis.length-1))%vis.length],true)}})}
+$('to-admin').addEventListener('click',()=>{adminWanted=true;$('tab-admin').hidden=false;selectTab('admin');$('main').scrollIntoView({behavior:'smooth'});if(!S.admin)setTimeout(()=>$('adm-key').focus(),300)});
+$('q').addEventListener('input',renderList);
+$('aq').addEventListener('input',renderAdmin);
+$('btn-refresh').addEventListener('click',async()=>{await load(false);toast('최신 내용으로 갱신했습니다.')});
+
+/* ===== 관리자 ===== */
+$('adm-f').addEventListener('submit',async e=>{e.preventDefault();const k=$('adm-key').value.trim();if(!k)return;
+  const r=await rpc('insa_admin',{p_key:k});if(!r||!r.ok){toast(r&&r.error?errMsg(r):'관리자 키가 맞지 않습니다.',true);return}
+  ADMIN=k;lsSet(LS_ADMIN,k);$('adm-key').value='';await load(true);toast('관리자로 로그인했습니다.')});
+$('adm-out').addEventListener('click',()=>{ADMIN='';lsSet(LS_ADMIN,null);S.admin=false;adminWanted=false;load(true);selectTab('input');toast('로그아웃했습니다.')});
+async function saveSet(open,dl){const r=await rpc('insa_set',{p_key:ADMIN,p_open:open,p_deadline:dl});if(!r||!r.ok){toast(errMsg(r),true);load(true);return false}await load(true);return true}
+$('adm-open').addEventListener('change',async e=>{if(await saveSet(e.target.checked,S.deadline))toast(e.target.checked?'접수를 다시 열었습니다.':'접수를 마감했습니다.')});
+$('adm-dl-save').addEventListener('click',async()=>{if(await saveSet(S.open,clean($('adm-dl').value,40)))toast('마감 안내를 저장했습니다.')});
+$('copy-link').addEventListener('click',async()=>{const txt=`[2027. 1. 1.자 급여 업무 담당자 변경 보고]\n담당자가 바뀌는 기관만 아래 링크에서 입력해 주세요.${S.deadline?'\n마감: '+S.deadline:''}\n${PAGE_URL}`;
+  try{await navigator.clipboard.writeText(txt);toast('안내 문구와 링크를 복사했습니다. 메신저에 붙여 넣으세요.')}catch(e){dialog('아래 내용을 복사해 주세요',[el('textarea',{class:'inp',rows:5,style:'resize:vertical',readonly:true},txt)],[{t:'닫기',cls:'primary',v:true}])}});
+
+/* ===== 엑셀(XLSX) 만들기 · 외부 라이브러리 없음 ===== */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zip(files){
+  const enc=new TextEncoder(),d=new Date(),time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),date=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  const out=[],cen=[];let off=0;
+  for(const f of files){const nm=enc.encode(f.name),data=enc.encode(f.text),crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,time,true);h.setUint16(12,date,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    out.push(new Uint8Array(h.buffer),nm,data);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,time,true);c.setUint16(14,date,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+data.length}
+  const cs=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...out,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const xe=s=>String(s==null?'':s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const colL=i=>String.fromCharCode(65+i);
+function buildXlsx(rows){
+  const head=['기관명','전임자','후임자기관명','후임자','비고','입력일시'],widths=[28,12,28,12,30,18];
+  const cell=(c,r,v,s)=>`<c r="${colL(c)}${r}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+  let sd=`<row r="1" ht="24" customHeight="1">${head.map((h,i)=>cell(i,1,h,1)).join('')}</row>`;
+  rows.forEach((x,i)=>{const r=i+2;sd+=`<row r="${r}" ht="20" customHeight="1">${[x.org,x.prev,x.next_org,x.next,x.note||'',fmt(x.updated||x.created)].map((v,c)=>cell(c,r,v,c===1||c===3||c===5?3:2)).join('')}</row>`});
+  const last=rows.length+1,SN='담당자변경';
+  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="A1:F${last}"/><sheetViews><sheetView workbookViewId="0" tabSelected="1"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="16.5"/><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData><autoFilter ref="A1:F${last}"/><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape"/></worksheet>`;
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF086954"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFB7C4C9"/></left><right style="thin"><color rgb="FFB7C4C9"/></right><top style="thin"><color rgb="FFB7C4C9"/></top><bottom style="thin"><color rgb="FFB7C4C9"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  return zip([
+    {name:'[Content_Types].xml',text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`},
+    {name:'_rels/.rels',text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {name:'xl/workbook.xml',text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets><sheet name="${SN}" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${SN}'!$A$1:$F$${last}</definedName></definedNames></workbook>`},
+    {name:'xl/_rels/workbook.xml.rels',text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+    {name:'xl/styles.xml',text:styles},
+    {name:'xl/worksheets/sheet1.xml',text:sheet}
+  ]);
+}
+$('xlsx').addEventListener('click',async()=>{
+  await load(true);if(!S.admin){toast('관리자 로그인이 필요합니다.',true);return}
+  if(!S.rows.length){toast('내려받을 자료가 없습니다.',true);return}
+  const rows=[...S.rows].sort((a,b)=>a.org.localeCompare(b.org,'ko')||String(a.created).localeCompare(String(b.created)));
+  const blob=buildXlsx(rows),d=new Date(),p=n=>String(n).padStart(2,'0');
+  const a=el('a',{href:URL.createObjectURL(blob),download:`업무_담당자_변경_사항_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.xlsx`});
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast(`${rows.length}건을 엑셀로 내려받았습니다.`);
+});
+
+/* ===== 시작 ===== */
+// 관리자 링크(#admin=키)로 들어오면 키를 이 브라우저에 저장하고 주소에서 지움
+function adminFromHash(){
+  const m=location.hash.match(/admin=([A-Za-z0-9_-]{16,64})/);if(!m)return false;
+  ADMIN=m[1];lsSet(LS_ADMIN,ADMIN);adminWanted=true;history.replaceState(null,'',location.pathname+location.search);return true;
+}
+async function enterAdminLink(){await load(false);if(S.admin){$('tab-admin').hidden=false;selectTab('admin');toast('관리자로 로그인했습니다.')}else toast('관리자 키가 맞지 않습니다.',true)}
+window.addEventListener('hashchange',()=>{if(adminFromHash())enterAdminLink()});
+(function init(){
+  const viaLink=adminFromHash();
+  if(ADMIN)adminWanted=true;
+  addRow(false);
+  if(viaLink)enterAdminLink();else load(false);
+  setInterval(()=>{if(document.visibilityState==='visible'&&!$('dlg').open)load(true)},60000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.at&&Date.now()-S.at>20000)load(true)});
+})();
+</script>
+</body>
+</html>
