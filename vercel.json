@@ -1,5 +1,5 @@
 {
-  "rewrites": [
-    { "source": "/", "has": [{ "type": "host", "value": "insa2027.vercel.app" }], "destination": "/insa.html" }
+  "redirects": [
+    { "source": "/", "has": [{ "type": "host", "value": "insa2027.vercel.app" }], "destination": "/insa.html", "permanent": false }
   ]
 }
